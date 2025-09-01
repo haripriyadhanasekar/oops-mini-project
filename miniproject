@@ -1,0 +1,79 @@
+Aim:
+To develop a Java-based simulation of a warehouse barcode scanner that uses a webcam to scan and decode barcodes in real-time, enabling the simulation of product identification, inventory management, and item tracking within a warehouse environment.
+
+Algorithm:
+Step 1: Initialize Resources
+1.1. Import necessary libraries (ZXing, Webcam-Capture, etc.).
+1.2. Access the default webcam using the Webcam-Capture API.
+1.3. Set the desired webcam resolution (e.g., VGA).
+1.4. Open the webcam for video input.
+________________________________________
+Step 2: Start Continuous Scanning Loop
+2.1. Capture a frame (image) from the webcam.
+2.2. Check if the image is valid (non-null).
+2.3. Convert the image into a format suitable for ZXing (BinaryBitmap).
+2.4. Pass the bitmap to ZXing's MultiFormatReader to detect and decode any barcode.
+________________________________________
+Step 3: Handle Scanning Result
+3.1. If a barcode is detected:
+•	Extract the barcode data (text).
+•	Extract the barcode format (e.g., CODE_128, QR_CODE).
+•	Display the decoded result on the console.
+3.2. Wait for a short delay (e.g., 2-3 seconds) before scanning the next frame to avoid duplicates.
+________________________________________
+Step 4: Repeat or Exit
+4.1. Repeat steps 2 and 3 continuously until the user stops the program (e.g., via Ctrl+C).
+4.2. On program termination, release webcam resources.
+
+
+Program:
+import com.github.sarxos.webcam.Webcam;
+import com.github.sarxos.webcam.WebcamResolution;
+import com.google.zxing.*;
+import com.google.zxing.common.HybridBinarizer;
+import com.google.zxing.client.j2se.BufferedImageLuminanceSource;
+
+import java.awt.Dimension;
+import java.awt.image.BufferedImage;
+
+public class BarcodeScanner {
+
+    public static void main(String[] args) {
+        Webcam webcam = Webcam.getDefault();
+        webcam.setViewSize(WebcamResolution.VGA.getSize());
+        webcam.open();
+
+        System.out.println("Starting barcode scanner... Press Ctrl+C to stop.");
+
+        while (true) {
+            BufferedImage image = webcam.getImage();
+            if (image == null) continue;
+
+            LuminanceSource source = new BufferedImageLuminanceSource(image);
+            BinaryBitmap bitmap = new BinaryBitmap(new HybridBinarizer(source));
+
+            try {
+                Result result = new MultiFormatReader().decode(bitmap);
+                System.out.println("Barcode Detected: " + result.getText());
+                System.out.println("Type: " + result.getBarcodeFormat());
+                Thread.sleep(3000);  // Wait before scanning next barcode
+            } catch (NotFoundException | InterruptedException e) {
+                // No barcode found or sleep interrupted
+            }
+        }
+    }
+}
+Output:
+Starting barcode scanner... Press Ctrl+C to stop.
+
+Barcode Detected: 9876543210
+Type: CODE_128
+
+Barcode Detected: https://example.com
+Type: QR_CODE
+
+Barcode Detected: PRODUCT-ABC-123
+Type: CODE_39
+
+Barcode Detected: 123456789012
+Type: EAN_13
